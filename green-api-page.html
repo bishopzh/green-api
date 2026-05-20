@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GREEN-API — тест методов</title>
+  <style>
+    :root { --border: #c8c8c8; --bg: #f4f4f4; --panel: #fff; --accent: #2d7a3e; --text: #222; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--text); background: var(--bg); min-height: 100vh; }
+    .window { max-width: 1100px; margin: 16px auto; border: 2px solid #888; border-radius: 8px; background: #e8e8e8; box-shadow: 4px 4px 0 rgba(0,0,0,.12); overflow: hidden; }
+    .window-chrome { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #ddd; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #bbb; }
+    .window-body { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.15fr); gap: 0; min-height: 520px; background: var(--panel); }
+    @media (max-width: 800px) { .window-body { grid-template-columns: 1fr; } .col-left { border-right: none; border-bottom: 2px solid var(--border); } }
+    .col-left { border-right: 2px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .col-right { padding: 16px; display: flex; flex-direction: column; gap: 8px; min-height: 400px; }
+    h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #444; }
+    label { display: block; font-size: 12px; margin-bottom: 4px; color: #555; }
+    input[type="text"], input[type="password"], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; font-family: inherit; }
+    textarea { resize: vertical; min-height: 72px; }
+    .row { margin-bottom: 10px; }
+    .row:last-child { margin-bottom: 0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button { padding: 8px 14px; font-size: 13px; border: 1px solid #2a5c34; border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+    button:hover { filter: brightness(1.06); }
+    button:active { filter: brightness(0.95); }
+    .section { border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: #fafafa; }
+    .response-title { font-weight: 600; font-size: 15px; margin: 0; }
+    #out { flex: 1; min-height: 280px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; line-height: 1.45; background: #fff; }
+    .hint { font-size: 11px; color: #666; margin-top: 4px; }
+    .api-url-row input { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="window-chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>GREEN-API — демо методов</span></div>
+    <div class="window-body">
+      <div class="col-left">
+        <div class="section">
+          <h2>Параметры инстанса</h2>
+          <div class="row api-url-row">
+            <label for="apiUrl">apiUrl (из личного кабинета)</label>
+            <input type="text" id="apiUrl" value="https://api.greenapi.com" autocomplete="off" />
+          </div>
+          <div class="row">
+            <label for="idInstance">idInstance</label>
+            <input type="text" id="idInstance" placeholder="1100123456" autocomplete="off" />
+          </div>
+          <div class="row">
+            <label for="apiToken">ApiTokenInstance</label>
+            <input type="password" id="apiToken" placeholder="токен из консоли" autocomplete="off" />
+            <p class="hint">Значения берутся в консоли GREEN-API после создания инстанса.</p>
+          </div>
+        </div>
+        <div class="section">
+          <h2>Общие методы</h2>
+          <div class="btn-row">
+            <button type="button" id="btnGetSettings">getSettings</button>
+            <button type="button" id="btnGetState">getStateInstance</button>
+          </div>
+        </div>
+        <div class="section">
+          <h2>sendMessage</h2>
+          <div class="row">
+            <label for="phoneMsg">Номер (пример: 77771234567)</label>
+            <input type="text" id="phoneMsg" placeholder="77771234567" autocomplete="off" />
+          </div>
+          <div class="row">
+            <label for="messageBody">Текст сообщения</label>
+            <textarea id="messageBody" placeholder="Hello World!"></textarea>
+          </div>
+          <div class="btn-row"><button type="button" id="btnSendMessage">sendMessage</button></div>
+        </div>
+        <div class="section">
+          <h2>sendFileByUrl</h2>
+          <div class="row">
+            <label for="phoneFile">Номер (пример: 77771234567)</label>
+            <input type="text" id="phoneFile" placeholder="77771234567" autocomplete="off" />
+          </div>
+          <div class="row">
+            <label for="fileUrl">URL файла</label>
+            <input type="text" id="fileUrl" placeholder="https://my.site.com/img/horse.png" autocomplete="off" />
+          </div>
+          <div class="btn-row"><button type="button" id="btnSendFile">sendFileByUrl</button></div>
+          <p class="hint">Поле fileName для API берется из конца URL (нужно расширение, напр. horse.png).</p>
+        </div>
+      </div>
+      <div class="col-right">
+        <p class="response-title">Ответ:</p>
+        <textarea id="out" readonly spellcheck="false" aria-label="Ответ API"></textarea>
+        <p class="hint">Страницу нужно открывать с веб-сервера (http/https), не как file:// — иначе браузер может заблокировать запросы (CORS).</p>
+      </div>
+    </div>
+  </div>
+  <script>
+(function(){var $=function(id){return document.getElementById(id);};
+function trimSlash(u){return String(u||"").trim().replace(/\/+$/,"");}
+function buildBase(){var apiUrl=trimSlash($("apiUrl").value),id=$("idInstance").value.trim(),token=$("apiToken").value.trim();
+if(!apiUrl)throw new Error("Укажите apiUrl.");if(!id)throw new Error("Укажите idInstance.");if(!token)throw new Error("Укажите ApiTokenInstance.");
+return{apiUrl:apiUrl,id:id,token:token,base:apiUrl+"/waInstance"+id+"/"};}
+function toChatId(phone){var s=String(phone||"").trim();if(!s)throw new Error("Укажите номер телефона.");if(s.indexOf("@")!==-1)return s;
+var digits=s.replace(/\D/g,"");if(!digits)throw new Error("В номере нет цифр.");return digits+"@c.us";}
+function fileNameFromUrl(urlString){try{var u=new URL(urlString.trim());var parts=u.pathname.split("/").filter(Boolean);var last=parts.length?decodeURIComponent(parts[parts.length-1]):"";
+if(last&&last.indexOf(".")!==-1)return last;}catch(_){}
+throw new Error("Не удалось взять имя файла из URL. Укажите ссылку с расширением (например horse.png).");}
+function showResponse(promise){var out=$("out");out.value="…";promise.then(function(text){try{out.value=JSON.stringify(JSON.parse(text),null,2);}catch(e){out.value=text;}}).catch(function(e){out.value=String(e&&e.message?e.message:e);});}
+function apiGet(method){var b=buildBase(),url=b.base+method+"/"+encodeURIComponent(b.token);return fetch(url,{method:"GET"}).then(function(res){return res.text().then(function(text){if(!res.ok)throw new Error("HTTP "+res.status+"\n"+text);return text;});});}
+function apiPost(method,bodyObj){var b=buildBase(),url=b.base+method+"/"+encodeURIComponent(b.token);return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(bodyObj)}).then(function(res){return res.text().then(function(text){if(!res.ok)throw new Error("HTTP "+res.status+"\n"+text);return text;});});}
+$("btnGetSettings").addEventListener("click",function(){showResponse(apiGet("getSettings"));});
+$("btnGetState").addEventListener("click",function(){showResponse(apiGet("getStateInstance"));});
+$("btnSendMessage").addEventListener("click",function(){var chatId=toChatId($("phoneMsg").value),message=$("messageBody").value;if(!message){$("out").value="Введите текст сообщения.";return;}showResponse(apiPost("sendMessage",{chatId:chatId,message:message}));});
+$("btnSendFile").addEventListener("click",function(){var chatId=toChatId($("phoneFile").value),urlFile=$("fileUrl").value.trim();if(!urlFile){$("out").value="Введите URL файла.";return;}var fileName=fileNameFromUrl(urlFile);showResponse(apiPost("sendFileByUrl",{chatId:chatId,urlFile:urlFile,fileName:fileName}));});
+})();
+  </script>
+</body>
+</html>
